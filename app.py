@@ -27,8 +27,18 @@ def reply_to(message: str) -> str:
         return "See you later! Come back whenever you want to chat."
     if re.search(r"\b(thank|thanks)\b", lower):
         return "You are welcome!"
-    if re.search(r"\b(help|what can you do)\b", lower):
-        return "Try asking for a greeting, a joke, a basic calculation, a Python example, help debugging, or a short explanation of HTML, Git, APIs, or databases. I use local rules and do not look things up online."
+    if re.search(r"\b(what can you do|what can you do for me|what all can you do|what can i ask you|what can you help me with|how can you help me|what are you capable of|what are your capabilities)\b", lower):
+        return (
+            "Here are a few things I can help with:\n\n"
+            "• Answer greetings and tell a joke\n"
+            "• Give the current date and time on this computer\n"
+            "• Work out simple calculations and percentages\n"
+            "• Explain basic Python, HTML, CSS, JavaScript, APIs, Git, and databases\n"
+            "• Show simple Python examples, like functions and loops\n"
+            "• Suggest first steps for debugging an error\n"
+            "• Share a basic plan for starting a website\n\n"
+            "I use local question-and-answer rules, so I only know a limited set of topics. I cannot browse the web or answer every open-ended question."
+        )
     if re.search(r"\b(joke|make me laugh)\b", lower):
         return "Why did the computer get cold? It left its Windows open."
 
