@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212121">
+  <title>SkidGPT</title>
+  <style>
+    :root { color-scheme: dark; --bg:#212121; --panel:#171717; --panel2:#2f2f2f; --line:#353535; --text:#ececec; --muted:#a1a1a1; --green:#b4f28a; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
+    button,textarea { font:inherit }
+    .app { display:flex; min-height:100vh }
+    aside { width:252px; flex:0 0 252px; padding:16px 12px; background:var(--panel); display:flex; flex-direction:column; gap:18px }
+    .brand-row { display:flex; align-items:center; justify-content:space-between; padding:4px 6px }
+    .brand { display:flex; align-items:center; gap:10px; color:var(--text); text-decoration:none; font-weight:700; font-size:16px; letter-spacing:-.3px }
+    .mark { display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#d9f99d; color:#17210e; font-size:16px; font-weight:900 }
+    .icon-button,.new-chat { border:0; color:var(--muted); background:transparent; cursor:pointer }
+    .icon-button { font-size:20px; padding:4px 8px }
+    .new-chat { display:flex; gap:10px; align-items:center; width:100%; border:1px solid #444; border-radius:10px; padding:10px 12px; color:var(--text); text-align:left }
+    .new-chat:hover,.history-item:hover { background:#272727 }
+    .side-label { margin:5px 8px 0; color:#858585; font-size:12px; font-weight:600 }
+    .history { display:flex; flex-direction:column; gap:3px }
+    .history-item { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:8px 10px; border-radius:8px; color:#d1d1d1; font-size:13px; cursor:pointer }
+    .profile { margin-top:auto; display:flex; align-items:center; gap:10px; padding:10px 7px 3px; border-top:1px solid #303030 }
+    .avatar { width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:#43563a; color:#e5ffd5; font-size:12px; font-weight:700 }
+    .profile-name { font-size:13px; font-weight:600 }
+    .profile-sub { color:#888; font-size:11px }
+    main { min-width:0; flex:1; display:flex; flex-direction:column; position:relative }
+    .topbar { height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; color:#ddd }
+    .model { font-size:15px; font-weight:600 }
+    .model span { color:#8f8f8f; font-weight:400 }
+    .share { border:1px solid #444; border-radius:18px; padding:6px 12px; color:#ddd; background:transparent; font-size:12px }
+    .chat { width:min(780px, calc(100% - 40px)); margin:0 auto; flex:1; display:flex; flex-direction:column; padding:36px 0 22px }
+    .welcome { margin:auto 0; padding-bottom:50px; text-align:center }
+    .welcome-mark { width:52px; height:52px; margin:0 auto 20px; display:grid; place-items:center; border-radius:17px; background:#d9f99d; color:#17210e; font-size:25px; font-weight:900; box-shadow:0 8px 35px #d9f99d18 }
+    h1 { margin:0 0 9px; font-size:30px; line-height:1.2; letter-spacing:-1px; font-weight:600 }
+    .subtitle { margin:0; color:#9a9a9a; font-size:14px }
+    .suggestions { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; width:min(620px,100%); margin:30px auto 0 }
+    .suggestion { text-align:left; background:transparent; border:1px solid #414141; border-radius:13px; padding:13px 15px; color:#e1e1e1; cursor:pointer; transition:background .15s,border-color .15s }
+    .suggestion:hover { background:#2a2a2a; border-color:#5b5b5b }
+    .suggestion strong { display:block; font-size:13px; font-weight:600 }
+    .suggestion small { display:block; margin-top:3px; color:#969696; font-size:12px }
+    .messages { display:flex; flex-direction:column; gap:24px; padding-bottom:22px }
+    .message { display:flex; gap:13px; align-items:flex-start; animation:rise .2s ease-out }
+    .message.user { justify-content:flex-end }
+    .message .avatar { flex:0 0 30px }
+    .bubble { max-width:min(650px,85%); white-space:pre-wrap; overflow-wrap:anywhere; padding:3px 0; color:#e8e8e8 }
+    .user .bubble { padding:10px 15px; border-radius:19px; background:#303030 }
+    .bot .bubble { padding-top:3px }
+    .typing { color:#aaa; letter-spacing:2px }
+    .composer-wrap { width:min(780px, calc(100% - 40px)); margin:0 auto; padding-bottom:10px }
+    .composer { display:flex; align-items:flex-end; gap:10px; border:1px solid #4a4a4a; background:#2f2f2f; border-radius:25px; padding:10px 11px 10px 18px; box-shadow:0 3px 18px #0002 }
+    textarea { width:100%; resize:none; max-height:180px; min-height:27px; padding:2px 0; border:0; outline:0; color:var(--text); background:transparent; line-height:1.5 }
+    textarea::placeholder { color:#9a9a9a }
+    .send { flex:0 0 32px; width:32px; height:32px; border:0; border-radius:50%; background:#ececec; color:#171717; cursor:pointer; font-size:18px; font-weight:700; transition:opacity .15s }
+    .send:disabled { opacity:.4; cursor:default }
+    .disclaimer { text-align:center; color:#858585; font-size:11px; padding:9px 0 0 }
+    .mobile-menu { display:none }
+    @keyframes rise { from { opacity:0; transform:translateY(5px) } to { opacity:1; transform:translateY(0) } }
+    @media(max-width:700px) { aside { display:none } .topbar { height:52px; padding:0 15px } .mobile-menu { display:inline-block; margin-right:8px } .chat { width:calc(100% - 28px); padding-top:22px } .composer-wrap { width:calc(100% - 24px) } h1 { font-size:26px } .suggestions { grid-template-columns:1fr; gap:8px; margin-top:24px } .suggestion { padding:11px 13px } .welcome { padding-bottom:20px } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand-row"><a class="brand" href="#"><span class="mark">S</span>SkidGPT</a><button class="icon-button" aria-label="Toggle sidebar">☰</button></div>
+      <button class="new-chat" id="newChat"><span>＋</span> New chat</button>
+      <div class="side-label">Your chats</div>
+      <div class="history" id="history"></div>
+      <div class="profile"><div class="avatar">S</div><div><div class="profile-name">SkidGPT</div><div class="profile-sub">Basic mode</div></div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="model"><button class="icon-button mobile-menu" aria-label="Menu">☰</button>SkidGPT <span>▾</span></div><button class="share" id="shareButton">↗ &nbsp;Share</button></header>
+      <section class="chat" id="chat">
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark">S</div>
+          <h1>What can I help with?</h1>
+          <p class="subtitle">Your space to ask, explore, and figure things out.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Tell me a joke"><strong>Make me laugh</strong><small>Tell me a quick joke</small></button>
+            <button class="suggestion" data-prompt="What can you help me with?"><strong>Explore SkidGPT</strong><small>See what you can ask</small></button>
+            <button class="suggestion" data-prompt="Explain what an API is"><strong>Understand a concept</strong><small>Get a simple developer explanation</small></button>
+            <button class="suggestion" data-prompt="Show me a Python function"><strong>Write some code</strong><small>Get a basic Python example</small></button>
+            <button class="suggestion" data-prompt="How do I debug a Python error?"><strong>Debug a problem</strong><small>Get a few first steps</small></button>
+            <button class="suggestion" data-prompt="What is the difference between HTML and CSS?"><strong>Learn web basics</strong><small>Compare HTML and CSS</small></button>
+            <button class="suggestion" data-prompt="What is 25% of 80?"><strong>Do a calculation</strong><small>Ask a basic math question</small></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+      <div class="composer-wrap">
+        <form class="composer" id="form"><textarea id="input" rows="1" placeholder="Message SkidGPT" aria-label="Message SkidGPT"></textarea><button class="send" id="send" aria-label="Send message">↑</button></form>
+        <div class="disclaimer">SkidGPT is in basic mode and can make mistakes. Check important information.</div>
+      </div>
+    </main>
+  </div>
+  <script>
+    const form = document.querySelector('#form');
+    const input = document.querySelector('#input');
+    const messages = document.querySelector('#messages');
+    const welcome = document.querySelector('#welcome');
+    const history = document.querySelector('#history');
+    const send = document.querySelector('#send');
+    let busy = false;
+
+    function addMessage(text, who) {
+      const row = document.createElement('div');
+      row.className = `message ${who}`;
+      if (who === 'bot') {
+        const avatar = document.createElement('div'); avatar.className = 'avatar'; avatar.textContent = 'S'; row.append(avatar);
+      }
+      const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text; row.append(bubble);
+      messages.append(row);
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return row;
+    }
+
+    async function submitMessage(text) {
+      text = text.trim();
+      if (!text || busy) return;
+      welcome.hidden = true;
+      addMessage(text, 'user');
+      const first = history.children.length === 0;
+      if (first) { const item = document.createElement('div'); item.className = 'history-item'; item.textContent = text; history.prepend(item); }
+      input.value = ''; input.style.height = 'auto'; busy = true; send.disabled = true;
+      const loading = addMessage('···', 'bot'); loading.querySelector('.bubble').classList.add('typing');
+      try {
+        const response = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text}) });
+        const data = await response.json();
+        loading.querySelector('.bubble').textContent = data.reply || data.error || 'Something went wrong.';
+        loading.querySelector('.bubble').classList.remove('typing');
+      } catch (error) {
+        loading.querySelector('.bubble').textContent = 'I couldn’t reach the local server. Please make sure app.py is running.';
+        loading.querySelector('.bubble').classList.remove('typing');
+      } finally { busy = false; send.disabled = false; input.focus(); }
+    }
+    form.addEventListener('submit', event => { event.preventDefault(); submitMessage(input.value); });
+    input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 180) + 'px'; });
+    input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
+    document.querySelectorAll('.suggestion').forEach(button => button.addEventListener('click', () => submitMessage(button.dataset.prompt)));
+    document.querySelector('#newChat').addEventListener('click', () => { messages.replaceChildren(); welcome.hidden = false; input.focus(); });
+    document.querySelector('#shareButton').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); document.querySelector('#shareButton').textContent = '✓ Copied'; setTimeout(() => document.querySelector('#shareButton').innerHTML = '↗ &nbsp;Share', 1500); }
+      catch { document.querySelector('#shareButton').textContent = 'Local chat'; setTimeout(() => document.querySelector('#shareButton').innerHTML = '↗ &nbsp;Share', 1500); }
+    });
+  </script>
+</body>
+</html>
